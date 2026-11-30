@@ -3,12 +3,16 @@
 import { useRef } from "react";
 import { Camera, User } from "lucide-react";
 
+import UploadingOverlay from "@/src/components/ui/uploading-overlay";
+
 interface Props {
   avatar: string;
   onChange: (file: File) => void;
+  /** Uploading the new photo (while saving). */
+  uploading?: boolean;
 }
 
-export default function EditProfileAvatar({ avatar, onChange }: Props) {
+export default function EditProfileAvatar({ avatar, onChange, uploading = false }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
 
   return (
@@ -16,8 +20,10 @@ export default function EditProfileAvatar({ avatar, onChange }: Props) {
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
-        className="group relative"
+        className="group relative disabled:cursor-wait"
         aria-label="Change avatar"
+        disabled={uploading}
+        aria-busy={uploading}
       >
         <div className="rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 p-[3.5px] shadow-xl">
           <div className="rounded-full bg-surface p-[3.5px]">
@@ -38,6 +44,8 @@ export default function EditProfileAvatar({ avatar, onChange }: Props) {
         <div className="absolute inset-[3.5px] flex items-center justify-center rounded-full bg-black/0 opacity-0 transition-all duration-200 group-hover:bg-black/45 group-hover:opacity-100">
           <Camera size={22} className="text-white" />
         </div>
+
+        {uploading && <UploadingOverlay compact label="Uploading photo…" className="inset-[3.5px] rounded-full" />}
 
         <div className="absolute bottom-1 right-1 flex h-9 w-9 items-center justify-center rounded-full bg-violet-600 text-white shadow-lg ring-4 ring-white transition-transform group-hover:scale-110">
           <Camera size={15} />

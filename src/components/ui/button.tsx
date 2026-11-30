@@ -3,6 +3,8 @@ import { ButtonHTMLAttributes, ReactNode } from "react";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   loading?: boolean;
+  /** Shown while loading, e.g. "Uploading photo…" (default "Loading..."). */
+  loadingText?: string;
   leftIcon?: ReactNode;
   variant?: "primary" | "secondary" | "outline" | "tribely";
   size?: "sm" | "default" | "lg";
@@ -12,6 +14,7 @@ export default function Button({
   children,
   className,
   loading,
+  loadingText = "Loading...",
   leftIcon,
   variant = "primary",
   size = "default",
@@ -64,7 +67,7 @@ export default function Button({
       {...props}
     >
       {loading ? (
-        "Loading..."
+        loadingText
       ) : (
         <>
           {leftIcon}

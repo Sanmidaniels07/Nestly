@@ -1,13 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Clock, ImagePlus, XCircle } from "lucide-react";
+import { CheckCircle2, Clock, XCircle } from "lucide-react";
 
 import { useMySeller } from "@/src/hooks/use-my-seller";
 import { useBecomeSeller } from "@/src/hooks/use-become-seller";
 import { useCreateStore } from "@/src/hooks/use-create-store";
-import { useImageUpload } from "@/src/hooks/use-image-upload";
+import StoreImagePicker from "@/src/components/ui/store-image-picker";
 import { useCountdown } from "@/src/hooks/use-countdown";
 import { useFormDraft } from "@/src/hooks/use-form-draft";
 import DraftRestoredNotice from "@/src/components/ui/draft-restored-notice";
@@ -153,8 +153,6 @@ const EMPTY_STORE_FORM = {
 
 function CreateStoreForm() {
   const router = useRouter();
-  const logoInputRef = useRef<HTMLInputElement>(null);
-  const bannerInputRef = useRef<HTMLInputElement>(null);
 
   const [form, setForm] = useState(EMPTY_STORE_FORM);
   const [logo, setLogo] = useState<string>();
@@ -183,22 +181,16 @@ function CreateStoreForm() {
     clearSaved();
   };
 
-  // mutateAsync: mutate() only reports back for the latest call, so a logo
-  // picked while the banner was still uploading (or the reverse) got lost.
-  const { mutateAsync: uploadImage, isPending: isUploading } = useImageUpload();
+  // Logo/banner uploads still going (each picker uploads its own photo).
+  const [uploadsBusy, setUploadsBusy] = useState(0);
+  const isUploading = uploadsBusy > 0;
+  const trackUpload = (busy: boolean) => setUploadsBusy((count) => count + (busy ? 1 : -1));
   const { mutate: createStore, isPending: isCreating } = useCreateStore();
 
   const update = (field: keyof typeof form) => (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => setForm((prev) => ({ ...prev, [field]: e.target.value }));
 
-  const handleFile = (
-    file: File | undefined,
-    onDone: (url: string) => void
-  ) => {
-    if (!file) return;
-    uploadImage(file).then(onDone).catch(() => {}); // the hook shows the error
-  };
 
   const canSubmit = form.name.trim().length > 0 && !isCreating && !isUploading;
 
@@ -246,17 +238,17 @@ function CreateStoreForm() {
 
       <div className="mt-8 grid gap-4">
         <div className="grid gap-4 sm:grid-cols-2">
-          <ImagePicker
+          <StoreImagePicker
             label="Logo"
-            previewUrl={logo}
-            inputRef={logoInputRef}
-            onFile={(file) => handleFile(file, setLogo)}
+            value={logo}
+            onUploaded={setLogo}
+            onBusyChange={trackUpload}
           />
-          <ImagePicker
+          <StoreImagePicker
             label="Banner"
-            previewUrl={banner}
-            inputRef={bannerInputRef}
-            onFile={(file) => handleFile(file, setBanner)}
+            value={banner}
+            onUploaded={setBanner}
+            onBusyChange={trackUpload}
           />
         </div>
 
@@ -343,6 +335,7 @@ function CreateStoreForm() {
           variant="tribely"
           className="mt-2 w-full"
           loading={isCreating || isUploading}
+          loadingText={isUploading ? "Uploading photo…" : "Creating your store…"}
           disabled={!canSubmit}
           onClick={handleSubmit}
         >
@@ -353,48 +346,3 @@ function CreateStoreForm() {
   );
 }
 
-function ImagePicker({
-  label,
-  previewUrl,
-  inputRef,
-  onFile,
-}: {
-  label: string;
-  previewUrl?: string;
-  inputRef: React.RefObject<HTMLInputElement | null>;
-  onFile: (file: File | undefined) => void;
-}) {
-  return (
-    <div>
-      <label className="mb-2 block text-sm font-medium text-ink-2">
-        {label}
-      </label>
-      <button
-        type="button"
-        onClick={() => inputRef.current?.click()}
-        className="flex h-28 w-full items-center justify-center overflow-hidden rounded-2xl border border-dashed border-line-strong bg-surface-2 transition-colors hover:border-violet-400"
-      >
-        {previewUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={previewUrl}
-            alt={label}
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <div className="flex flex-col items-center gap-1.5 text-subtle">
-            <ImagePlus size={20} />
-            <span className="text-[12px]">Upload</span>
-          </div>
-        )}
-      </button>
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/*"
-        className="hidden"
-        onChange={(e) => onFile(e.target.files?.[0])}
-      />
-    </div>
-  );
-}

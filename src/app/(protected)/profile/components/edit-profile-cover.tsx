@@ -3,13 +3,17 @@
 import { useRef } from "react";
 import { Camera, Trash2 } from "lucide-react";
 
+import UploadingOverlay from "@/src/components/ui/uploading-overlay";
+
 interface EditProfileCoverProps {
   cover: string;
   onChange: (file: File) => void;
   onRemove: () => void;
+  /** Uploading the new cover (while saving). */
+  uploading?: boolean;
 }
 
-export default function EditProfileCover({ cover, onChange, onRemove }: EditProfileCoverProps) {
+export default function EditProfileCover({ cover, onChange, onRemove, uploading = false }: EditProfileCoverProps) {
   const inputRef = useRef<HTMLInputElement>(null);
 
   return (
@@ -68,6 +72,8 @@ export default function EditProfileCover({ cover, onChange, onRemove }: EditProf
           </button>
         )}
       </div>
+
+      {uploading && <UploadingOverlay label="Uploading cover…" className="z-10" />}
 
       <input
         ref={inputRef}

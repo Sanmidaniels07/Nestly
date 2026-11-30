@@ -68,6 +68,8 @@ export default function EditProfileForm({ onClose, variant = "modal" }: Props) {
   const [avatar, setAvatar] = useState("");
   const [coverFile, setCoverFile] = useState<File | null>(null);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  // Which new photo is uploading while saving - shown on the photo itself.
+  const [uploadingPhoto, setUploadingPhoto] = useState<"avatar" | "cover" | null>(null);
   // The profile as saved, once it's in the form - what a draft is compared to.
   const [seeded, setSeeded] = useState<EditProfileBasicValues | null>(null);
 
@@ -126,13 +128,19 @@ export default function EditProfileForm({ onClose, variant = "modal" }: Props) {
     let avatarUrl = avatar;
     let coverUrl = cover;
 
-    if (avatarFile) {
-      const uploaded = await uploadFiles([avatarFile]);
-      avatarUrl = uploaded.data[0].url;
-    }
-    if (coverFile) {
-      const uploaded = await uploadFiles([coverFile]);
-      coverUrl = uploaded.data[0].url;
+    try {
+      if (avatarFile) {
+        setUploadingPhoto("avatar");
+        const uploaded = await uploadFiles([avatarFile]);
+        avatarUrl = uploaded.data[0].url;
+      }
+      if (coverFile) {
+        setUploadingPhoto("cover");
+        const uploaded = await uploadFiles([coverFile]);
+        coverUrl = uploaded.data[0].url;
+      }
+    } finally {
+      setUploadingPhoto(null);
     }
 
     await updateProfile({
@@ -177,6 +185,7 @@ export default function EditProfileForm({ onClose, variant = "modal" }: Props) {
           )}
           <EditProfileCover
             cover={cover}
+            uploading={uploadingPhoto === "cover"}
             onRemove={() => {
               setCover("");
               setCoverFile(null);
@@ -189,6 +198,7 @@ export default function EditProfileForm({ onClose, variant = "modal" }: Props) {
 
           <EditProfileAvatar
             avatar={avatar}
+            uploading={uploadingPhoto === "avatar"}
             onChange={(file) => {
               setAvatarFile(file);
               setAvatar(URL.createObjectURL(file));
@@ -244,6 +254,7 @@ export default function EditProfileForm({ onClose, variant = "modal" }: Props) {
             type="submit"
             variant="tribely"
             loading={saving}
+            loadingText={uploadingPhoto ? "Uploading photo…" : "Saving…"}
             className="h-11 rounded-xl px-7"
           >
             Save changes
