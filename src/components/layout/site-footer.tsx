@@ -22,6 +22,7 @@ export default function SiteFooter() {
           <Link href="/guides/sellers" className="hover:text-white">Seller guide</Link>
           <Link href="/guides/buyers" className="hover:text-white">Buyer guide</Link>
           <Link href="/guides/community" className="hover:text-white">Getting started</Link>
+          <Link href="/blog" className="hover:text-white">Blog</Link>
           <Link href="/terms" className="hover:text-white">Terms of Service</Link>
           <Link href="/privacy" className="hover:text-white">Privacy Policy</Link>
           <Link href="/seller-terms" className="hover:text-white">Seller Agreement</Link>
