@@ -43,9 +43,10 @@ export default function CheckoutPage() {
 
           <OrderItems />
 
-          <StoreShipping />
-
+          {/* Notes before delivery: under the (often long) zone list buyers missed it. */}
           <SellerNotes />
+
+          <StoreShipping />
 
           <CouponSection />
         </section>

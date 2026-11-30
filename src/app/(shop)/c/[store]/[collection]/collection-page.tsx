@@ -107,6 +107,21 @@ export default function CollectionPage({ store, slug, initial }: Props) {
       return copy;
     });
 
+  // "Add all": one of everything still in stock, keeping what's already picked.
+  const available = data.products.filter((product) => !product.soldOut && (product.options.length > 0 || product.stock > 0));
+  const allAdded = available.length > 0 && available.every((product) => (picks[product.id]?.quantity ?? 0) > 0);
+  const addAll = () => {
+    setPicks((current) => {
+      const next = { ...current };
+      available.forEach((product) => {
+        if (!next[product.id]) next[product.id] = { quantity: 1, values: [] };
+      });
+      return next;
+    });
+    const toChoose = available.filter((product) => product.options.length > 0 && !picks[product.id]).length;
+    if (toChoose > 0) toast(`Added. Choose the options for ${toChoose === 1 ? "1 item" : `${toChoose} items`} before you check out.`);
+  };
+
   const checkout = async () => {
     if (needsChoice) {
       toast.error(`Choose ${needsChoice.product.options.map((o) => o.name.toLowerCase()).join(" and ")} for "${needsChoice.product.title}".`);
@@ -184,6 +199,31 @@ export default function CollectionPage({ store, slug, initial }: Props) {
           <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
             This seller hasn&apos;t set up delivery or pickup yet, so orders can&apos;t be placed for now.
           </p>
+        )}
+
+        {data.isActive && data.store.canDeliver && available.length > 1 && (
+          <div className="flex items-center justify-between gap-3 px-1">
+            <p className="text-[13px] text-muted">
+              {data.products.length} item{data.products.length === 1 ? "" : "s"} in this collection
+            </p>
+            {allAdded ? (
+              <button
+                type="button"
+                onClick={() => setPicks({})}
+                className="flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 text-[13px] font-semibold text-ink-2 transition hover:border-violet-300 hover:text-violet-700 dark:hover:border-violet-500/40 dark:hover:text-violet-300"
+              >
+                <Minus size={15} /> Remove all
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={addAll}
+                className="flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-violet-300 bg-violet-50 px-3.5 text-[13px] font-semibold text-violet-700 transition hover:bg-violet-100 active:scale-[0.97] dark:border-violet-500/40 dark:bg-violet-500/10 dark:text-violet-300 dark:hover:bg-violet-500/20"
+              >
+                <Plus size={15} /> Add all
+              </button>
+            )}
+          </div>
         )}
 
         <ul className="space-y-3">
