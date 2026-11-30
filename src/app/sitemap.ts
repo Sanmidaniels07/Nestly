@@ -6,6 +6,7 @@ import { NOT_IN_SITEMAP, PUBLIC_ROUTES, SITE_URL } from "../lib/site";
 import { areaSlug, stateSlug } from "../lib/locations";
 import { AreaIndex } from "../types/areas";
 import { Catalogue } from "../types/catalogue";
+import { ARTICLES } from "./blog/articles";
 
 const PRIORITY: Record<string, number> = {
   "/": 1,
@@ -14,6 +15,7 @@ const PRIORITY: Record<string, number> = {
   "/guides/sellers": 0.6,
   "/guides/buyers": 0.6,
   "/guides/community": 0.5,
+  "/blog": 0.6,
   "/terms": 0.3,
   "/privacy": 0.3,
 };
@@ -24,9 +26,11 @@ export const revalidate = 3600;
 interface SitemapEntries {
   products: { id: string; updatedAt: string }[];
   stores: { slug: string; updatedAt: string }[];
+  // Older API versions leave it out.
+  collections?: { store: string; slug: string; updatedAt: string }[];
 }
 
-// Public pages plus every live product and store - everything behind
+// Public pages plus every live product, store and collection - everything behind
 // login is noindex. Staging lists none.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (isStaging) return [];
@@ -37,6 +41,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: path === "/" ? "weekly" : "monthly",
     priority: PRIORITY[path] ?? 0.5,
   }));
+
+  // Blog articles (written in the code, not the API).
+  pages.push(
+    ...ARTICLES.map((article) => ({
+      url: `${SITE_URL}/blog/${article.slug}`,
+      lastModified: new Date(article.updated ?? article.published),
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    }))
+  );
 
   // If the API can't be reached the sitemap still lists the main pages.
   const [entries, catalogue, areas] = await Promise.all([
@@ -97,6 +111,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(store.updatedAt),
       changeFrequency: "weekly" as const,
       priority: 0.7,
+    })),
+    ...(entries.collections ?? []).map((collection) => ({
+      url: `${SITE_URL}/c/${encodeURIComponent(collection.store)}/${encodeURIComponent(collection.slug)}`,
+      lastModified: new Date(collection.updatedAt),
+      changeFrequency: "weekly" as const,
+      priority: 0.6,
     })),
     ...entries.products.map((product) => ({
       url: `${SITE_URL}/marketplace/product/${encodeURIComponent(product.id)}`,

@@ -49,7 +49,7 @@ export const shareImage = (url: string | null | undefined, alt: string) => {
 };
 
 /** Public, indexable pages - everything else needs an account. */
-export const PUBLIC_ROUTES = ["/", "/features", "/signup", "/login", "/terms", "/privacy", "/seller-terms", "/guides", "/guides/sellers", "/guides/buyers", "/guides/community"] as const;
+export const PUBLIC_ROUTES = ["/", "/features", "/signup", "/login", "/terms", "/privacy", "/seller-terms", "/guides", "/guides/sellers", "/guides/buyers", "/guides/community", "/blog"] as const;
 
 /** Public but not worth Google's attention: kept out of the sitemap. */
 export const NOT_IN_SITEMAP = new Set<string>(["/login", "/signup"]);
