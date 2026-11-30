@@ -6,7 +6,7 @@ import { KeyRound, MapPin, ShieldCheck, ShoppingBag, SlidersHorizontal } from "l
 import ProductCard from "@/src/app/(protected)/marketplace/components/product-card";
 import { jsonLd, serverGet } from "@/src/lib/server-api";
 import { areaLabel, areaSlug, stateFromSlug, stateLabel, stateSlug } from "@/src/lib/locations";
-import { OG_IMAGE, SITE_NAME, SITE_URL } from "@/src/lib/site";
+import { OG_BASE, OG_IMAGE, SITE_NAME, SITE_URL } from "@/src/lib/site";
 import { Paginated } from "@/src/types/api";
 import { AreaIndex } from "@/src/types/areas";
 import { Catalogue, CatalogueCategory } from "@/src/types/catalogue";
@@ -88,7 +88,7 @@ export const listingMetadata = ({ category, state, area, areas }: Resolved, page
     alternates: { canonical: url },
     // Empty pages stay out of search results until there's something to show.
     robots: count ? undefined : { index: false, follow: true },
-    openGraph: { title, description, url, type: "website", images: [OG_IMAGE] },
+    openGraph: { ...OG_BASE, title, description, url, type: "website", images: [OG_IMAGE] },
     twitter: { card: "summary_large_image", title, description, images: [OG_IMAGE.url] },
   };
 };

@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { MapPin, PackageCheck, ShieldCheck, Store, Truck, Wallet } from "lucide-react";
 
 import { NotFoundError, serverGet } from "@/src/lib/server-api";
-import { SITE_NAME } from "@/src/lib/site";
+import { OG_BASE, SITE_NAME } from "@/src/lib/site";
 import { stateLabel } from "@/src/lib/locations";
 import { TRUST_LEVEL, trustSummary } from "@/src/lib/trust";
 import { StoreTrust } from "@/src/types/trust";
@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: `/s/${trust.store.slug}` },
-    openGraph: { title, description, url: `/s/${trust.store.slug}`, type: "profile" },
+    openGraph: { ...OG_BASE, title, description, url: `/s/${trust.store.slug}`, type: "profile" },
     twitter: { card: "summary_large_image", title, description },
   };
 }

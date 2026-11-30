@@ -14,13 +14,13 @@ import {
   PREVIOUS_RETURN_WINDOW_DAYS,
   RETURN_POLICY_EFFECTIVE,
 } from "@/src/lib/legal";
-import { OG_IMAGE } from "@/src/lib/site";
+import { OG_BASE, OG_IMAGE } from "@/src/lib/site";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
   description: "The rules for using Nestly - accounts, content, buying, payments, delivery, returns and refunds.",
   alternates: { canonical: "/terms" },
-  openGraph: { title: "Nestly Terms of Service", url: "/terms", images: [OG_IMAGE] },
+  openGraph: { ...OG_BASE, title: "Nestly Terms of Service", url: "/terms", images: [OG_IMAGE] },
 };
 
 const sections: LegalSection[] = [

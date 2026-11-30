@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { NotFoundError, jsonLd, serverGet } from "@/src/lib/server-api";
-import { OG_IMAGE, SITE_NAME, SITE_URL } from "@/src/lib/site";
+import { OG_BASE, SITE_NAME, SITE_URL, shareImage } from "@/src/lib/site";
 import { RETURN_WINDOW_DAYS } from "@/src/lib/legal";
 import { stateLabel, stateSlug } from "@/src/lib/locations";
 import { ProductDelivery, summarizeDelivery } from "@/src/lib/product-delivery";
@@ -50,25 +50,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = response.data;
   const where = [product.store?.name, product.store?.city].filter(Boolean).join(", ");
   const title = `${product.title} – ${naira(product.price)}`;
+  // Link previews show the title and a line or two: say who sells it up front.
+  const shareTitle = product.store?.name ? `${title} · ${product.store.name}` : title;
   const description = clip(
-    `${product.description} ${where ? `Sold by ${where}.` : ""} Buy securely on ${SITE_NAME} with Paystack checkout and delivery-code protection.`,
+    `${where ? `Sold by ${where} on ${SITE_NAME}. ` : ""}${product.description} Buy securely with Paystack checkout and delivery-code protection.`,
     160
   );
-  const cover = coverOf(product);
+  const image = shareImage(coverOf(product), product.title);
   const url = `/marketplace/product/${product.id}`;
 
   return {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: {
-      title,
-      description,
-      url,
-      type: "website",
-      images: cover ? [{ url: cover, alt: product.title }] : [OG_IMAGE],
-    },
-    twitter: { card: "summary_large_image", title, description, images: cover ? [cover] : [OG_IMAGE.url] },
+    openGraph: { ...OG_BASE, title: shareTitle, description, url, images: [image] },
+    twitter: { card: "summary_large_image", title: shareTitle, description, images: [image.url] },
   };
 }
 

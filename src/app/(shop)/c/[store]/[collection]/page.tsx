@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { NotFoundError, serverGet } from "@/src/lib/server-api";
-import { OG_IMAGE, SITE_NAME } from "@/src/lib/site";
+import { OG_BASE, SITE_NAME, shareImage } from "@/src/lib/site";
 import { ApiResponse } from "@/src/types/api";
 import { PublicCollection } from "@/src/types/collection";
 import CollectionPage from "./collection-page";
@@ -34,15 +34,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description =
     data.description ||
     `${count} item${count === 1 ? "" : "s"} from ${data.store.name}. Pick what you want and pay once on ${SITE_NAME} - your money is held until you get your order.`;
-  const cover = data.products[0]?.images[0]?.url;
+  // First product that has a photo (its main one).
+  const first = data.products.find((product) => product.images.length > 0);
+  const image = shareImage(first && (first.images.find((i) => i.isPrimary)?.url ?? first.images[0]?.url), data.name);
   const url = `/c/${data.store.slug}/${data.slug}`;
 
   return {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { title, description, url, type: "website", images: cover ? [{ url: cover, alt: data.name }] : [OG_IMAGE] },
-    twitter: { card: "summary_large_image", title, description, images: cover ? [cover] : [OG_IMAGE.url] },
+    openGraph: { ...OG_BASE, title, description, url, images: [image] },
+    twitter: { card: "summary_large_image", title, description, images: [image.url] },
   };
 }
 

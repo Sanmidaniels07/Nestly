@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { NotFoundError, serverGet } from "@/src/lib/server-api";
-import { OG_IMAGE, SITE_NAME } from "@/src/lib/site";
+import { OG_BASE, OG_IMAGE, SITE_NAME } from "@/src/lib/site";
 import { Gift } from "@/src/types/gift";
 import GiftPage from "./gift-page";
 
@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     robots,
-    openGraph: { title, description, url: `/gift/${gift.code}`, type: "website", images: [OG_IMAGE] },
+    openGraph: { ...OG_BASE, title, description, url: `/gift/${gift.code}`, type: "website", images: [OG_IMAGE] },
     twitter: { card: "summary_large_image", title, description, images: [OG_IMAGE.url] },
   };
 }
