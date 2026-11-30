@@ -12,7 +12,6 @@ import toast from "react-hot-toast";
 import { getPublicCollection } from "@/src/services/collection.services";
 import { addToCart } from "@/src/services/cart.services";
 import { useAuth } from "@/src/hooks/use-auth";
-import BrandScope from "@/src/components/ui/brand-scope";
 import Skeleton from "@/src/components/ui/skeleton";
 import ProductDetailsBlock from "@/src/components/marketplace/product-details-block";
 import OptionPicker from "@/src/app/(shop)/marketplace/product/[id]/components/buy-box-components/option-picker";
@@ -108,6 +107,21 @@ export default function CollectionPage({ store, slug, initial }: Props) {
       return copy;
     });
 
+  // "Add all": one of everything still in stock, keeping what's already picked.
+  const available = data.products.filter((product) => !product.soldOut && (product.options.length > 0 || product.stock > 0));
+  const allAdded = available.length > 0 && available.every((product) => (picks[product.id]?.quantity ?? 0) > 0);
+  const addAll = () => {
+    setPicks((current) => {
+      const next = { ...current };
+      available.forEach((product) => {
+        if (!next[product.id]) next[product.id] = { quantity: 1, values: [] };
+      });
+      return next;
+    });
+    const toChoose = available.filter((product) => product.options.length > 0 && !picks[product.id]).length;
+    if (toChoose > 0) toast(`Added. Choose the options for ${toChoose === 1 ? "1 item" : `${toChoose} items`} before you check out.`);
+  };
+
   const checkout = async () => {
     if (needsChoice) {
       toast.error(`Choose ${needsChoice.product.options.map((o) => o.name.toLowerCase()).join(" and ")} for "${needsChoice.product.title}".`);
@@ -136,7 +150,7 @@ export default function CollectionPage({ store, slug, initial }: Props) {
   };
 
   return (
-    <BrandScope color={data.store.brandColor}>
+    <>
       <div className="mx-auto max-w-3xl space-y-5 px-1 pb-40 pt-4 sm:pt-6">
         {/* Who's selling, and what this is */}
         <section className="overflow-hidden rounded-3xl border border-line bg-surface">
@@ -187,6 +201,31 @@ export default function CollectionPage({ store, slug, initial }: Props) {
           </p>
         )}
 
+        {data.isActive && data.store.canDeliver && available.length > 1 && (
+          <div className="flex items-center justify-between gap-3 px-1">
+            <p className="text-[13px] text-muted">
+              {data.products.length} item{data.products.length === 1 ? "" : "s"} in this collection
+            </p>
+            {allAdded ? (
+              <button
+                type="button"
+                onClick={() => setPicks({})}
+                className="flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 text-[13px] font-semibold text-ink-2 transition hover:border-violet-300 hover:text-violet-700 dark:hover:border-violet-500/40 dark:hover:text-violet-300"
+              >
+                <Minus size={15} /> Remove all
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={addAll}
+                className="flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-violet-300 bg-violet-50 px-3.5 text-[13px] font-semibold text-violet-700 transition hover:bg-violet-100 active:scale-[0.97] dark:border-violet-500/40 dark:bg-violet-500/10 dark:text-violet-300 dark:hover:bg-violet-500/20"
+              >
+                <Plus size={15} /> Add all
+              </button>
+            )}
+          </div>
+        )}
+
         <ul className="space-y-3">
           {data.products.map((product) => (
             <ProductRow key={product.id} product={product} pick={picks[product.id]} onChange={(next) => setPick(product.id, next)} />
@@ -216,7 +255,7 @@ export default function CollectionPage({ store, slug, initial }: Props) {
           </div>
         </div>
       )}
-    </BrandScope>
+    </>
   );
 }
 

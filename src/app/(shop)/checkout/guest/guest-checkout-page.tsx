@@ -238,6 +238,20 @@ export default function GuestCheckoutPage() {
                   </li>
                 ))}
               </ul>
+              {/* Above the delivery choices, so it's seen before the long zone list. */}
+              <div>
+                <label htmlFor={`note-${store.id}`} className="text-[12.5px] font-medium text-ink-2">
+                  Note for {store.name} (optional)
+                </label>
+                <textarea
+                  id={`note-${store.id}`}
+                  value={notes[store.id] ?? ""}
+                  onChange={(e) => setNotes((current) => ({ ...current, [store.id]: e.target.value.slice(0, NOTE_MAX) }))}
+                  rows={2}
+                  placeholder="Sizes, extras, a message for the seller..."
+                  className="mt-1.5 w-full rounded-xl border border-line bg-surface px-4 py-3 text-[16px] text-ink outline-none placeholder:text-subtle focus:border-violet-400 focus:ring-4 focus:ring-violet-500/10 sm:text-[14px]"
+                />
+              </div>
               <div className="border-t border-dashed border-line pt-4">
                 <p className="mb-2.5 text-[13px] font-semibold text-ink-2">How do you want to get it?</p>
                 <ZonePicker
@@ -254,19 +268,6 @@ export default function GuestCheckoutPage() {
                       return next;
                     })
                   }
-                />
-              </div>
-              <div>
-                <label htmlFor={`note-${store.id}`} className="text-[12.5px] font-medium text-ink-2">
-                  Note for {store.name} (optional)
-                </label>
-                <textarea
-                  id={`note-${store.id}`}
-                  value={notes[store.id] ?? ""}
-                  onChange={(e) => setNotes((current) => ({ ...current, [store.id]: e.target.value.slice(0, NOTE_MAX) }))}
-                  rows={2}
-                  placeholder="e.g. call before you come"
-                  className="mt-1.5 w-full rounded-xl border border-line bg-surface px-4 py-3 text-[16px] text-ink outline-none placeholder:text-subtle focus:border-violet-400 focus:ring-4 focus:ring-violet-500/10 sm:text-[14px]"
                 />
               </div>
             </section>
