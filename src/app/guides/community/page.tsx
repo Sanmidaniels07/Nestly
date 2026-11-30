@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import GuideDocument, { GuidePart } from "@/src/components/guides/guide-document";
 import { MIN_AGE } from "@/src/lib/legal";
-import { OG_IMAGE } from "@/src/lib/site";
+import { OG_BASE, OG_IMAGE } from "@/src/lib/site";
 import { featureOn } from "@/src/lib/features";
 
 export const metadata: Metadata = {
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description:
     "Step by step: create your profile, follow people, post and share stories, message, shop, celebrate birthdays and stay safe on Nestly.",
   alternates: { canonical: "/guides/community" },
-  openGraph: { title: "Getting started on Nestly", url: "/guides/community", images: [OG_IMAGE] },
+  openGraph: { ...OG_BASE, title: "Getting started on Nestly", url: "/guides/community", images: [OG_IMAGE] },
 };
 
 const parts: GuidePart[] = [

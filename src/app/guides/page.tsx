@@ -4,13 +4,13 @@ import { ArrowRight, ShoppingBag, Store, Users } from "lucide-react";
 
 import NestlyMark from "@/src/components/ui/nestly-mark";
 import { GUIDES } from "@/src/components/guides/guide-document";
-import { OG_IMAGE } from "@/src/lib/site";
+import { OG_BASE, OG_IMAGE } from "@/src/lib/site";
 
 export const metadata: Metadata = {
   title: "Guides",
   description: "Step-by-step guides for selling, shopping and connecting on Nestly.",
   alternates: { canonical: "/guides" },
-  openGraph: { title: "Nestly guides", url: "/guides", images: [OG_IMAGE] },
+  openGraph: { ...OG_BASE, title: "Nestly guides", url: "/guides", images: [OG_IMAGE] },
 };
 
 const ICONS = { "/guides/sellers": Store, "/guides/buyers": ShoppingBag, "/guides/community": Users } as const;

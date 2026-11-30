@@ -4,13 +4,13 @@ import Link from "next/link";
 import LegalDocument, { LegalSection } from "@/src/components/legal/legal-document";
 import CookieSettingsLink from "@/src/components/consent/cookie-settings-link";
 import { LEGAL_EMAIL, OPERATED_BY, LEGAL_WHATSAPP_DISPLAY, LEGAL_WHATSAPP_URL, MIN_AGE } from "@/src/lib/legal";
-import { OG_IMAGE } from "@/src/lib/site";
+import { OG_BASE, OG_IMAGE } from "@/src/lib/site";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description: "What personal data Nestly collects, why, who we share it with, and your rights under the Nigeria Data Protection Act 2023.",
   alternates: { canonical: "/privacy" },
-  openGraph: { title: "Nestly Privacy Policy", url: "/privacy", images: [OG_IMAGE] },
+  openGraph: { ...OG_BASE, title: "Nestly Privacy Policy", url: "/privacy", images: [OG_IMAGE] },
 };
 
 const sections: LegalSection[] = [

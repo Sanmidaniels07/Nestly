@@ -13,13 +13,13 @@ import {
   PERISHABLE_REPORT_HOURS,
   RETURN_POLICY_EFFECTIVE,
 } from "@/src/lib/legal";
-import { OG_IMAGE } from "@/src/lib/site";
+import { OG_BASE, OG_IMAGE } from "@/src/lib/site";
 
 export const metadata: Metadata = {
   title: "Seller Agreement",
   description: "Terms for selling on Nestly - approval, listings, prohibited items, fulfilment, commission, payouts, returns and verification.",
   alternates: { canonical: "/seller-terms" },
-  openGraph: { title: "Nestly Seller Agreement", url: "/seller-terms", images: [OG_IMAGE] },
+  openGraph: { ...OG_BASE, title: "Nestly Seller Agreement", url: "/seller-terms", images: [OG_IMAGE] },
 };
 
 const sections: LegalSection[] = [

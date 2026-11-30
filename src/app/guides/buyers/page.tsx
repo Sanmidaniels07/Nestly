@@ -3,14 +3,14 @@ import Link from "next/link";
 
 import GuideDocument, { GuidePart } from "@/src/components/guides/guide-document";
 import { AUTO_CONFIRM_DAYS, PERISHABLE_REPORT_HOURS, RETURN_WINDOW_DAYS } from "@/src/lib/legal";
-import { OG_IMAGE } from "@/src/lib/site";
+import { OG_BASE, OG_IMAGE } from "@/src/lib/site";
 
 export const metadata: Metadata = {
   title: "Buyer guide - shop safely on Nestly",
   description:
     "Step by step: find products from Nigerian sellers, buy with or without an account, pay securely with Paystack, track delivery with your delivery code, and get returns and refunds.",
   alternates: { canonical: "/guides/buyers" },
-  openGraph: { title: "How to buy on Nestly", url: "/guides/buyers", images: [OG_IMAGE] },
+  openGraph: { ...OG_BASE, title: "How to buy on Nestly", url: "/guides/buyers", images: [OG_IMAGE] },
 };
 
 const parts: GuidePart[] = [

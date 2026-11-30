@@ -6,7 +6,7 @@ import { MapPin } from "lucide-react";
 import ProductCard from "@/src/app/(protected)/marketplace/components/product-card";
 import { jsonLd, serverGet } from "@/src/lib/server-api";
 import { areaLabel, stateLabel } from "@/src/lib/locations";
-import { OG_IMAGE, SITE_NAME, SITE_URL } from "@/src/lib/site";
+import { OG_BASE, OG_IMAGE, SITE_NAME, SITE_URL } from "@/src/lib/site";
 import { Paginated } from "@/src/types/api";
 import { Catalogue } from "@/src/types/catalogue";
 import { Product } from "@/src/types/product";
@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { title, description, url, type: "website", images: [OG_IMAGE] },
+    openGraph: { ...OG_BASE, title, description, url, type: "website", images: [OG_IMAGE] },
     twitter: { card: "summary_large_image", title, description, images: [OG_IMAGE.url] },
   };
 }

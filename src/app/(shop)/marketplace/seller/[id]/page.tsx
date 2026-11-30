@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 
 import { NotFoundError, jsonLd, serverGet } from "@/src/lib/server-api";
 import { stateLabel } from "@/src/lib/locations";
-import { OG_IMAGE, SITE_NAME, SITE_URL } from "@/src/lib/site";
+import { OG_BASE, shareImage, SITE_NAME, SITE_URL } from "@/src/lib/site";
 import { Paginated } from "@/src/types/api";
 import { Product } from "@/src/types/product";
 import { Store } from "@/src/types/store";
@@ -58,8 +58,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description,
     alternates: { canonical: url },
     // Without a store photo, share cards fall back to the Nestly image.
-    openGraph: { title, description, url, type: "website", images: image ? [{ url: image, alt: store.name }] : [OG_IMAGE] },
-    twitter: { card: "summary_large_image", title, description, images: image ? [image] : [OG_IMAGE.url] },
+    openGraph: { ...OG_BASE, title, description, url, images: [shareImage(image, store.name)] },
+    twitter: { card: "summary_large_image", title, description, images: [shareImage(image, store.name).url] },
   };
 }
 

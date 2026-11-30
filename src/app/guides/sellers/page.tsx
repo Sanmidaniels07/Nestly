@@ -3,14 +3,14 @@ import Link from "next/link";
 
 import GuideDocument, { GuidePart } from "@/src/components/guides/guide-document";
 import { AUTO_CONFIRM_DAYS, PAYOUT_HOLD_HOURS, PERISHABLE_REPORT_HOURS, RETURN_WINDOW_DAYS } from "@/src/lib/legal";
-import { OG_IMAGE } from "@/src/lib/site";
+import { OG_BASE, OG_IMAGE } from "@/src/lib/site";
 
 export const metadata: Metadata = {
   title: "Seller guide - open your store on Nestly",
   description:
     "Step by step: open your shop on Nestly in minutes, set up payouts and delivery, list products, share your links and collections, handle orders and get paid.",
   alternates: { canonical: "/guides/sellers" },
-  openGraph: { title: "How to sell on Nestly", url: "/guides/sellers", images: [OG_IMAGE] },
+  openGraph: { ...OG_BASE, title: "How to sell on Nestly", url: "/guides/sellers", images: [OG_IMAGE] },
 };
 
 const parts: GuidePart[] = [

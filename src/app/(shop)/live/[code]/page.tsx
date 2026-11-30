@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { NotFoundError, serverGet } from "@/src/lib/server-api";
-import { OG_IMAGE, SITE_NAME } from "@/src/lib/site";
+import { OG_BASE, shareImage, SITE_NAME } from "@/src/lib/site";
 import { PublicLive } from "@/src/types/live";
 import LivePage from "./live-page";
 
@@ -48,14 +48,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     robots,
-    openGraph: {
-      title,
-      description,
-      url: `/live/${live.code}`,
-      type: "website",
-      images: cover ? [{ url: cover, alt: live.title }] : [OG_IMAGE],
-    },
-    twitter: { card: "summary_large_image", title, description, images: cover ? [cover] : [OG_IMAGE.url] },
+    openGraph: { ...OG_BASE, title, description, url: `/live/${live.code}`, images: [shareImage(cover, live.title)] },
+    twitter: { card: "summary_large_image", title, description, images: [shareImage(cover, live.title).url] },
   };
 }
 

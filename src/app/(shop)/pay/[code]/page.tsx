@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { NotFoundError, serverGet } from "@/src/lib/server-api";
-import { OG_IMAGE, SITE_NAME } from "@/src/lib/site";
+import { OG_BASE, shareImage, SITE_NAME } from "@/src/lib/site";
 import { naira } from "@/src/lib/payment-link";
 import { PublicPaymentLink } from "@/src/types/payment-link";
 import PayLinkPage from "./pay-link-page";
@@ -38,14 +38,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     robots,
-    openGraph: {
-      title,
-      description,
-      url: `/pay/${link.code}`,
-      type: "website",
-      images: cover ? [{ url: cover, alt: link.title }] : [OG_IMAGE],
-    },
-    twitter: { card: "summary_large_image", title, description, images: cover ? [cover] : [OG_IMAGE.url] },
+    openGraph: { ...OG_BASE, title, description, url: `/pay/${link.code}`, images: [shareImage(cover, link.title)] },
+    twitter: { card: "summary_large_image", title, description, images: [shareImage(cover, link.title).url] },
   };
 }
 

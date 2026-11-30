@@ -28,6 +28,26 @@ export const SITE_DESCRIPTION =
 /** Link-preview image. Page-level openGraph replaces (not merges) the root's, so pages re-use this. */
 export const OG_IMAGE = { url: "/og.png", width: 1200, height: 630, alt: `${SITE_NAME} – ${SITE_TAGLINE}` };
 
+/**
+ * Spread into every page's openGraph: a page's openGraph replaces the root's,
+ * so without this WhatsApp/Instagram/Facebook never get the app's name.
+ */
+export const OG_BASE = { siteName: SITE_NAME, locale: "en_NG", type: "website" } as const;
+
+/**
+ * A seller's photo as a link-preview image. Their uploads are often large
+ * (1536×2048, 450KB+) and WhatsApp drops preview images over ~300KB, so
+ * Cloudinary photos are served as a 1200×630 crop around the subject
+ * (~100KB). Other hosts are used as they are. No photo: Nestly's card.
+ */
+export const shareImage = (url: string | null | undefined, alt: string) => {
+  if (!url) return OG_IMAGE;
+  const marker = "/image/upload/";
+  if (!url.includes("res.cloudinary.com") || !url.includes(marker)) return { url, alt };
+  const [base, rest] = url.split(marker);
+  return { url: `${base}${marker}c_fill,g_auto,w_1200,h_630,q_auto,f_jpg/${rest}`, width: 1200, height: 630, alt };
+};
+
 /** Public, indexable pages - everything else needs an account. */
 export const PUBLIC_ROUTES = ["/", "/features", "/signup", "/login", "/terms", "/privacy", "/seller-terms", "/guides", "/guides/sellers", "/guides/buyers", "/guides/community"] as const;
 

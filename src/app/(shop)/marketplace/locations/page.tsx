@@ -3,7 +3,7 @@ import Link from "next/link";
 import { MapPin } from "lucide-react";
 
 import { stateLabel } from "@/src/lib/locations";
-import { OG_IMAGE, SITE_NAME } from "@/src/lib/site";
+import { OG_BASE, OG_IMAGE, SITE_NAME } from "@/src/lib/site";
 import { areaPath, loadAreaIndex } from "./area-parts";
 
 const title = "Shop by area";
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/marketplace/locations" },
-  openGraph: { title: `${title} · ${SITE_NAME}`, description, url: "/marketplace/locations", type: "website", images: [OG_IMAGE] },
+  openGraph: { ...OG_BASE, title: `${title} · ${SITE_NAME}`, description, url: "/marketplace/locations", type: "website", images: [OG_IMAGE] },
 };
 
 // Public hub linking every area page, grouped by state.

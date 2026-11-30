@@ -5,7 +5,7 @@ import { MapPin } from "lucide-react";
 import CategoryCard from "@/src/app/(protected)/marketplace/components/category-card";
 import { serverGet } from "@/src/lib/server-api";
 import { stateLabel } from "@/src/lib/locations";
-import { OG_IMAGE, SITE_NAME } from "@/src/lib/site";
+import { OG_BASE, OG_IMAGE, SITE_NAME } from "@/src/lib/site";
 import { Catalogue } from "@/src/types/catalogue";
 import { categoryPath } from "./category-listing";
 
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/marketplace/categories" },
-  openGraph: { title: `${title} · ${SITE_NAME}`, description, url: "/marketplace/categories", type: "website", images: [OG_IMAGE] },
+  openGraph: { ...OG_BASE, title: `${title} · ${SITE_NAME}`, description, url: "/marketplace/categories", type: "website", images: [OG_IMAGE] },
 };
 
 // Public hub linking every category page, and each state's categories.
