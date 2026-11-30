@@ -245,6 +245,7 @@ function StoreDetailsForm({ storeId }: { storeId: string }) {
           variant="tribely"
           className="mt-2 w-full sm:w-fit"
           loading={isSaving || isUploading}
+          loadingText={isUploading ? "Uploading photo…" : "Saving…"}
           onClick={handleSubmit}
         >
           Save store details

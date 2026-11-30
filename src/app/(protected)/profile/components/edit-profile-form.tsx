@@ -254,9 +254,10 @@ export default function EditProfileForm({ onClose, variant = "modal" }: Props) {
             type="submit"
             variant="tribely"
             loading={saving}
+            loadingText={uploadingPhoto ? "Uploading photo…" : "Saving…"}
             className="h-11 rounded-xl px-7"
           >
-            {uploadingPhoto ? "Uploading photo…" : "Save changes"}
+            Save changes
           </Button>
         </div>
       </form>

@@ -335,6 +335,7 @@ function CreateStoreForm() {
           variant="tribely"
           className="mt-2 w-full"
           loading={isCreating || isUploading}
+          loadingText={isUploading ? "Uploading photo…" : "Creating your store…"}
           disabled={!canSubmit}
           onClick={handleSubmit}
         >
