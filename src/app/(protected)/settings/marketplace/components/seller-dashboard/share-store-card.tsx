@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Copy, Download, Gift, ImageIcon, Loader2, QrCode, Share2 } from "lucide-react";
 import toast from "react-hot-toast";
 
@@ -21,6 +21,16 @@ export default function ShareStoreCard() {
   const { data: referrals } = useMyReferrals(!!store);
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState<"story" | "qr" | null>(null);
+
+  // Opened from "Story image, QR code..." in the Share sheet: this card only
+  // appears once the store has loaded, after the browser has tried (and
+  // failed) to scroll to it - so scroll here.
+  const ready = !!store;
+  useEffect(() => {
+    if (ready && window.location.hash === "#share-store") {
+      document.getElementById("share-store")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [ready]);
 
   if (!store) return null;
 
