@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Copy, Download, Gift, ImageIcon, Loader2, QrCode, Share2 } from "lucide-react";
 import toast from "react-hot-toast";
 
@@ -21,6 +21,16 @@ export default function ShareStoreCard() {
   const { data: referrals } = useMyReferrals(!!store);
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState<"story" | "qr" | null>(null);
+
+  // Opened from "Story image, QR code..." in the Share sheet: this card only
+  // appears once the store has loaded, after the browser has tried (and
+  // failed) to scroll to it - so scroll here.
+  const ready = !!store;
+  useEffect(() => {
+    if (ready && window.location.hash === "#share-store") {
+      document.getElementById("share-store")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [ready]);
 
   if (!store) return null;
 
@@ -89,7 +99,7 @@ export default function ShareStoreCard() {
   const pill = "flex h-11 items-center justify-center gap-2 rounded-xl border border-line bg-surface px-4 text-[13px] font-semibold text-ink-2 transition-colors hover:border-violet-300 dark:hover:border-violet-500/40";
 
   return (
-    <section className="rounded-2xl border border-line bg-surface p-5 sm:p-7">
+    <section id="share-store" className="scroll-mt-24 rounded-2xl border border-line bg-surface p-5 sm:p-7">
       <div className="flex items-start gap-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white">
           <Share2 size={18} />
