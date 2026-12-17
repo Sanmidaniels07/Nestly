@@ -11,6 +11,7 @@ import { useAuthStore } from "../store/auth-store";
 import { getSafeReturnTo, rememberReturnTo, rememberedReturnTo } from "../lib/return-to";
 import { APP_HOME } from "../constants/navigation";
 import { referralCode } from "../lib/referral";
+import { vendorInviteCode } from "../lib/vendor-invite";
 import { trafficSource } from "../lib/traffic-source";
 import { trackAdSignUp } from "../lib/ad-tags";
 import { ApiErrorResponse, AuthResponse } from "../types/auth";
@@ -29,7 +30,7 @@ export const useGoogleAuth = () => {
   }, [returnTo]);
 
   return useMutation<AuthResponse, AxiosError<ApiErrorResponse>, string>({
-    mutationFn: (credential) => googleAuth({ credential, referralCode: referralCode(), source: trafficSource() }),
+    mutationFn: (credential) => googleAuth({ credential, referralCode: referralCode(), vendorInviteCode: vendorInviteCode(), source: trafficSource() }),
 
     onSuccess: (response) => {
       if ("requires2FA" in response.data) return;
