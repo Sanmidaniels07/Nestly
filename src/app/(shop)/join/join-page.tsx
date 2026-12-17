@@ -130,7 +130,7 @@ function JoinActions({ isHydrated, isAuthenticated }: { isHydrated: boolean; isA
     <div className="flex flex-col gap-2.5 sm:flex-row">
       <Link
         href={`/signup?returnTo=${returnTo}`}
-        className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-5 text-[15px] font-semibold text-white shadow-[0_10px_24px_-12px_rgba(91,33,182,0.7)] transition hover:brightness-110"
+        className="flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r sm:flex-1 from-violet-600 to-indigo-600 px-5 text-[15px] font-semibold text-white shadow-[0_10px_24px_-12px_rgba(91,33,182,0.7)] transition hover:brightness-110"
       >
         Open my shop - it&apos;s free <ArrowRight size={17} />
       </Link>
