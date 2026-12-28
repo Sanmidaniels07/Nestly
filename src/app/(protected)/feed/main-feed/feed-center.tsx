@@ -290,19 +290,20 @@ function QuietFeedWelcome({ hasItems }: { hasItems: boolean }) {
       <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted">
         This is where you see what friends actually buy and love, new drops from shops you follow, and who&apos;s live right now.
       </p>
-      <div className="mt-5 grid gap-3">
+      {/* grid-cols-1 = minmax(0,1fr): the column can't grow past the card. */}
+      <div className="mt-5 grid grid-cols-1 gap-3">
         {actions.map(({ href, icon: Icon, label, body }) => (
           <Link
             key={href}
             href={href}
-            className="group flex items-center gap-3 rounded-xl border border-line bg-surface p-3.5 transition-colors hover:border-violet-300 dark:hover:border-violet-500/40"
+            className="group flex min-w-0 items-center gap-3 rounded-xl border border-line bg-surface p-3.5 transition-colors hover:border-violet-300 dark:hover:border-violet-500/40"
           >
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-tint text-violet-600 dark:text-violet-400">
               <Icon size={18} />
             </span>
-            <span className="min-w-0">
+            <span className="min-w-0 flex-1">
               <span className="block text-[13.5px] font-semibold text-ink">{label}</span>
-              <span className="block truncate text-[12px] text-muted">{body}</span>
+              <span className="block text-[12px] leading-snug text-muted">{body}</span>
             </span>
           </Link>
         ))}
