@@ -44,6 +44,8 @@ export function targetHref(notification: Pick<Notification, "targetType" | "targ
       return "/admin?tab=payouts";
     case "ADMIN_DISPUTE":
       return "/admin?tab=disputes";
+    case "ADMIN_LEAD":
+      return "/admin?tab=leads";
     case "SELLER_RETURNS":
       return "/settings/marketplace?tab=returns";
     case "SELLER_EARNINGS":

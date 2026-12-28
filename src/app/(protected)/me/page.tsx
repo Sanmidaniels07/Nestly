@@ -16,6 +16,7 @@ import {
   Package,
   Palette,
   RotateCcw,
+  Send,
   Settings,
   ShieldAlert,
   ShoppingCart,
@@ -34,6 +35,7 @@ import ThemeToggle from "@/src/components/ui/theme-toggle";
 import LogoutConfirmDialog from "@/src/components/ui/logout-confirm-dialog";
 import { WhatsAppIcon } from "@/src/components/ui/social-icons";
 import PushPrompt from "@/src/components/push/push-prompt";
+import InviteVendorPrompt from "@/src/components/invites/invite-vendor-prompt";
 import ProfileChecklist from "../dashboard/profile-checklist";
 import UpcomingCard from "../dashboard/upcoming-card";
 import { formatCount } from "../dashboard/format";
@@ -134,8 +136,11 @@ export default function MePage() {
 
       {dashboard && <UpcomingCard birthdays={dashboard.upcomingBirthdays} community={dashboard.community} />}
 
+      <InviteVendorPrompt />
+
       <MenuGroup title="Shopping">
         <MenuRow href="/marketplace/returns" icon={RotateCcw} label="Returns & refunds" />
+        <MenuRow href="/marketplace/invites" icon={Send} label="My vendor invites" hint="Vendors you've invited" />
         <MenuRow href="/settings/profile#addresses" icon={MapPin} label="Delivery addresses" />
       </MenuGroup>
 

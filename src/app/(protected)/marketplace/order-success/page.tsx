@@ -13,6 +13,7 @@ import ProtectionStrip from "./components/protection-strip";
 import WhatNext from "./components/what-next";
 import OrderSummaryCard from "./components/order-summary-card";
 import NextActions from "./components/next-actions";
+import InviteVendorPrompt from "@/src/components/invites/invite-vendor-prompt";
 import GiftNotice from "../orders/[id]/components/gift-notice";
 import SoldOutNotice from "../orders/[id]/components/sold-out-notice";
 
@@ -94,6 +95,9 @@ function OrderSuccessContent() {
 
       <PushPrompt />
       <NextActions orderId={order.id} />
+      <div className="flex justify-center">
+        <InviteVendorPrompt variant="line" text="Buy from Instagram vendors too? Invite them to Nestly" />
+      </div>
     </div>
   );
 }

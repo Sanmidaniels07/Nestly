@@ -25,6 +25,8 @@ export type NotificationTargetType =
   | "ADMIN_DISPUTE"
   // An automatic seller payout (Paystack transfer) failed.
   | "ADMIN_PAYOUT_FAILED"
+  // Admin -> Leads: a follow-up date has come round.
+  | "ADMIN_LEAD"
   // A problem report on the seller's order, the seller's payouts, the buyer's reports.
   | "SELLER_RETURNS"
   | "SELLER_EARNINGS"

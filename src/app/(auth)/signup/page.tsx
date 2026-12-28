@@ -15,6 +15,7 @@ import { Users, User, Mail, Lock, LockKeyhole, Cake, Gift, ShoppingBag } from "l
 import GuestGuard from "@/src/components/guards/GuestGuard";
 import NestlyMark from "@/src/components/ui/nestly-mark";
 import { referralCode } from "@/src/lib/referral";
+import { vendorInviteCode } from "@/src/lib/vendor-invite";
 import { trafficSource } from "@/src/lib/traffic-source";
 import GoogleSignIn from "@/src/components/auth/google-sign-in";
 import { TwoFactorChallengeForm } from "@/src/components/auth/LoginForm";
@@ -64,6 +65,7 @@ export default function SignupPage() {
         password: data.password,
         dateOfBirth: data.dateOfBirth || undefined,
         referralCode: referralCode(),
+        vendorInviteCode: vendorInviteCode(),
         source: trafficSource(),
       },
       { onSuccess: () => clearSaved() }

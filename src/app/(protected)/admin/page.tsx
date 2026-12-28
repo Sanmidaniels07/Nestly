@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { BarChart3, Gavel, LayoutGrid, Package, ShieldAlert, Store, Ticket, Users, Wallet } from "lucide-react";
+import { BarChart3, Gavel, LayoutGrid, Package, ShieldAlert, Store, Ticket, UserPlus, Users, Wallet } from "lucide-react";
 
 import { useAuthStore } from "@/src/store/auth-store";
 import ReportsQueue from "./reports-queue";
@@ -14,10 +14,11 @@ import UsersManager from "./users-manager";
 import SellersManager from "./sellers-manager";
 import ProductsManager from "./products-manager";
 import OverviewDashboard from "./overview-dashboard";
+import LeadsManager from "./leads/leads-manager";
 
-type Tab = "overview" | "reports" | "disputes" | "users" | "sellers" | "products" | "coupons" | "payouts" | "categories";
+type Tab = "overview" | "reports" | "disputes" | "users" | "sellers" | "leads" | "products" | "coupons" | "payouts" | "categories";
 
-const VALID_TABS: Tab[] = ["overview", "reports", "disputes", "users", "sellers", "products", "coupons", "payouts", "categories"];
+const VALID_TABS: Tab[] = ["overview", "reports", "disputes", "users", "sellers", "leads", "products", "coupons", "payouts", "categories"];
 
 const tabs: { id: Tab; label: string; icon: typeof ShieldAlert }[] = [
   { id: "overview", label: "Overview", icon: BarChart3 },
@@ -26,6 +27,7 @@ const tabs: { id: Tab; label: string; icon: typeof ShieldAlert }[] = [
   { id: "disputes", label: "Returns", icon: Gavel },
   { id: "users", label: "Users", icon: Users },
   { id: "sellers", label: "Sellers", icon: Store },
+  { id: "leads", label: "Leads", icon: UserPlus },
   { id: "products", label: "Products", icon: Package },
   { id: "coupons", label: "Coupons", icon: Ticket },
   { id: "payouts", label: "Payouts", icon: Wallet },
@@ -59,6 +61,7 @@ function AdminPageContent() {
     disputes: <ReturnsManager />,
     users: <UsersManager />,
     sellers: <SellersManager />,
+    leads: <LeadsManager />,
     products: <ProductsManager />,
     coupons: <CouponsManager />,
     payouts: <PayoutsManager />,

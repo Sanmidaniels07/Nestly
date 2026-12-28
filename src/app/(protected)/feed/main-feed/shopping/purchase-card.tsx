@@ -48,18 +48,19 @@ export default function PurchaseCard({ item }: { item: PurchaseItem }) {
             </Link>
             {item.product.store.isVerified && <BadgeCheck size={13} className="ml-0.5 inline -translate-y-px text-violet-600" aria-label="Verified business" />}
           </p>
-          <p className="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-subtle">
-            <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400">
+          {/* Each piece stays whole; on narrow phones the line wraps between pieces. */}
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11.5px] text-subtle">
+            <span className="inline-flex items-center gap-1 whitespace-nowrap font-semibold text-emerald-700 dark:text-emerald-400">
               <ShieldCheck size={12} /> Verified purchase
             </span>
-            · {formatRelativeTime(item.at)}
+            <span className="whitespace-nowrap">· {formatRelativeTime(item.at)}</span>
             {item.reason === "POPULAR" && (
-              <span className="inline-flex items-center gap-0.5 text-violet-600 dark:text-violet-400">
+              <span className="inline-flex items-center gap-0.5 whitespace-nowrap text-violet-600 dark:text-violet-400">
                 · <Sparkles size={11} /> Popular
               </span>
             )}
             {item.reason === "NEAR" && (
-              <span className="inline-flex items-center gap-0.5 text-violet-600 dark:text-violet-400">
+              <span className="inline-flex items-center gap-0.5 whitespace-nowrap text-violet-600 dark:text-violet-400">
                 · <MapPin size={11} /> Near you
               </span>
             )}

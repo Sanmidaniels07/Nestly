@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 
 import { useQuickStartSeller } from "@/src/hooks/use-quick-start-seller";
+import { vendorInviteCode } from "@/src/lib/vendor-invite";
 import { useBanks } from "@/src/hooks/use-banks";
 import { useSetupPayoutAccount } from "@/src/hooks/use-setup-payout-account";
 import { useCategories } from "@/src/hooks/use-categories";
@@ -213,6 +214,7 @@ function ShopStep({
         cacNumber: cacNumber.trim() || undefined,
         cacCompanyType: cacNumber.trim() && cacType ? cacType : undefined,
         agreeToSellerTerms: true,
+        vendorInviteCode: vendorInviteCode(),
       },
       {
         onSuccess: (response) => {

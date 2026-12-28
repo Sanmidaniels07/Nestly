@@ -16,6 +16,8 @@ import MessageSocketListener from "./message-socket-listener";
 // remounted once the session check finishes.
 export default function ShopShell({ children }: { children: React.ReactNode }) {
   const { isLoggedIn, isHydrated } = useSession();
+  // The vendor invite page has its own call to action (for sellers).
+  const showBanner = usePathname() !== "/join";
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-canvas via-canvas-via to-canvas-to">
@@ -25,7 +27,7 @@ export default function ShopShell({ children }: { children: React.ReactNode }) {
       <main
         className={`min-h-screen px-4 pt-20 sm:px-6 lg:px-8 ${isLoggedIn ? "pb-24 lg:ml-[264px] lg:pb-8" : "pb-12"}`}
       >
-        {isHydrated && !isLoggedIn && <GuestBanner />}
+        {isHydrated && !isLoggedIn && showBanner && <GuestBanner />}
         {children}
       </main>
 

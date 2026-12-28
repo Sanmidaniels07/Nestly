@@ -47,6 +47,8 @@ export interface QuickStartSellerPayload {
   cacNumber?: string;
   cacCompanyType?: CacCompanyType;
   agreeToSellerTerms: true;
+  /** Vendor invite link (/join?invite=) they arrived through, if any. */
+  vendorInviteCode?: string;
 }
 
 // GET /seller/me/readiness - what's left before buyers can order.
