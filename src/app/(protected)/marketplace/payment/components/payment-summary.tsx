@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { AlertCircle, CreditCard, Loader2, Lock } from "lucide-react";
 import SummaryRow from "./summary-row";
@@ -18,6 +19,7 @@ import { Order } from "@/src/types/order";
 import { PHONE_PATTERN } from "@/src/lib/phone";
 import { useAuth } from "@/src/hooks/use-auth";
 import { clearFormDraft } from "@/src/hooks/use-form-draft";
+import { deliveryPriceChanged } from "@/src/lib/delivery-price";
 
 function money(value: number) {
   return new Intl.NumberFormat("en-NG", {
@@ -29,6 +31,7 @@ function money(value: number) {
 
 export default function PaymentSummary() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { data: items } = useCart();
   const addressId = useCheckoutStore((state) => state.addressId);
   const shippingSelections = useCheckoutStore((state) => state.shippingSelections);
@@ -51,6 +54,8 @@ export default function PaymentSummary() {
 
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState("");
+  // A seller changed their delivery price since it was chosen.
+  const [priceChanged, setPriceChanged] = useState(false);
   const [selectedCardId, setSelectedCardId] = useState<string>("new");
   const [confirmedOrder, setConfirmedOrder] = useState<Order | null>(null);
   const attemptRef = useRef(0);
@@ -80,7 +85,9 @@ export default function PaymentSummary() {
     : Math.max(0, subtotal - discountAmount + deliveryFee);
 
   const shippingSelectionsArray = Object.entries(shippingSelections).map(
-    ([storeId, selection]) => ({ storeId, shippingOptionId: selection.shippingOptionId })
+    // expectedFee: the price shown here - checkout refuses if the seller has
+    // changed it since (e.g. a new flat delivery rate).
+    ([storeId, selection]) => ({ storeId, shippingOptionId: selection.shippingOptionId, expectedFee: selection.fee })
   );
   // Arrived without an address or a delivery choice for every seller (e.g.
   // typed the URL, or reloaded and lost the choices) - the total here would
@@ -118,6 +125,7 @@ export default function PaymentSummary() {
     const isStale = () => attempt !== attemptRef.current;
 
     setError("");
+    setPriceChanged(false);
     setConfirmedOrder(null);
     setProcessing(true);
 
@@ -137,8 +145,16 @@ export default function PaymentSummary() {
         setConfirmedOrder(order);
         if (order.status !== "CANCELLED") resetCheckout();
         router.push(afterPaymentPath(order));
-      } catch {
-        if (!isStale()) setProcessing(false);
+      } catch (err) {
+        if (isStale()) return;
+        const changed = deliveryPriceChanged(err);
+        if (changed) {
+          setError(changed);
+          setPriceChanged(true);
+          // Reload the sellers' delivery prices so the total shows the new one.
+          queryClient.invalidateQueries({ queryKey: ["store"] });
+        }
+        setProcessing(false);
       }
       return;
     }
@@ -180,8 +196,15 @@ export default function PaymentSummary() {
           }
         },
       });
-    } catch {
-      if (!isStale()) setProcessing(false);
+    } catch (err) {
+      if (isStale()) return;
+      const changed = deliveryPriceChanged(err);
+      if (changed) {
+        setError(changed);
+        setPriceChanged(true);
+        queryClient.invalidateQueries({ queryKey: ["store"] });
+      }
+      setProcessing(false);
     }
   };
 
@@ -248,7 +271,14 @@ export default function PaymentSummary() {
       {error && (
         <div className="flex items-start gap-2 rounded-xl bg-red-50 dark:bg-red-500/10 p-3 text-[12.5px] text-red-600 dark:text-red-400">
           <AlertCircle size={15} className="mt-0.5 shrink-0" />
-          {error}
+          <span className="min-w-0">
+            {error}
+            {priceChanged && (
+              <Link href="/marketplace/checkout" className="mt-1.5 block font-semibold underline underline-offset-2">
+                Review delivery and the new total
+              </Link>
+            )}
+          </span>
         </div>
       )}
 

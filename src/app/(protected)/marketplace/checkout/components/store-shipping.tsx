@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { Truck } from "lucide-react";
 
 import { useCart } from "@/src/hooks/use-cart";
@@ -63,10 +63,20 @@ function StoreShippingGroup({
   const slug = product?.store?.slug ?? "";
   const { data: store, isLoading } = useStore(slug);
 
-  const selectedOptionId = useCheckoutStore((state) => state.shippingSelections[storeId]?.shippingOptionId);
+  const selected = useCheckoutStore((state) => state.shippingSelections[storeId]);
+  const selectedOptionId = selected?.shippingOptionId;
   const setShippingSelection = useCheckoutStore((state) => state.setShippingSelection);
   const clearShippingSelection = useCheckoutStore((state) => state.clearShippingSelection);
   const clear = useCallback(() => clearShippingSelection(storeId), [clearShippingSelection, storeId]);
+
+  // The seller changed the price since it was chosen (e.g. turned on a flat
+  // delivery rate): show the price they charge now, so the total is right.
+  const currentFee = store?.shippingOptions?.find((zone) => zone.id === selectedOptionId)?.fee;
+  useEffect(() => {
+    if (selected && currentFee !== undefined && currentFee !== selected.fee) {
+      setShippingSelection(storeId, { shippingOptionId: selected.shippingOptionId, fee: currentFee });
+    }
+  }, [selected, currentFee, setShippingSelection, storeId]);
 
   if (isLoading || !store) {
     return <div className="h-16 animate-pulse rounded-xl bg-surface-2" />;

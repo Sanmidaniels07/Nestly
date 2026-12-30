@@ -48,6 +48,8 @@ export interface StoreSeller {
 export interface Store {
   id: string;
   sellerId: string;
+  // One delivery price for every delivery zone (null = each zone's own; 0 = free).
+  flatDeliveryFee?: number | null;
   name: string;
   slug: string;
   description?: string | null;

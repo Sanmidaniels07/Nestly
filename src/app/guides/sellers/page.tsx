@@ -120,6 +120,10 @@ const parts: GuidePart[] = [
             <p>
               Customers can also collect for free: turn on <strong>Offer pickup</strong> and add the pickup address and when orders are ready.
             </p>
+            <p>
+              Want one price everywhere? Turn on <strong>One delivery price for all zones</strong> and every zone charges that price (₦0 for free
+              delivery). Your zones still decide where you deliver, and you can turn it off any time to go back to each zone&apos;s own price.
+            </p>
           </>
         ),
         warning: "Buyers can't order from a store with no delivery zones and no pickup - set up at least one.",

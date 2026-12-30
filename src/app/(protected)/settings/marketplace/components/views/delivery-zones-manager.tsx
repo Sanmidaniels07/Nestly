@@ -28,6 +28,7 @@ import { useFormDraft } from "@/src/hooks/use-form-draft";
 import { NigerianState, SuggestedZone } from "@/src/types/location";
 import { ShippingOption } from "@/src/types/store";
 import PickupSection from "./pickup-section";
+import FlatDeliveryCard from "./flat-delivery-card";
 import VehiclePicker from "@/src/components/ui/vehicle-picker";
 import { DeliveryVehicle, vehicleInfo } from "@/src/lib/delivery-vehicle";
 
@@ -105,6 +106,8 @@ export default function DeliveryZonesManager({ slug }: { slug: string }) {
         can carry what they&apos;re buying.
       </p>
 
+      <FlatDeliveryCard slug={slug} fee={store?.flatDeliveryFee ?? null} hasZones={active.length > 0} />
+
       {active.length === 0 && pickups.filter((p) => !p.isArchived).length === 0 && (
         <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] leading-relaxed text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-100">
           <AlertTriangle size={16} className="mt-0.5 shrink-0" />
@@ -158,7 +161,7 @@ export default function DeliveryZonesManager({ slug }: { slug: string }) {
           </p>
         )}
         {active.map((zone) => (
-          <ZoneRow key={zone.id} slug={slug} zone={zone} areas={locations?.areas ?? []} state={activeState} />
+          <ZoneRow key={zone.id} slug={slug} zone={zone} areas={locations?.areas ?? []} state={activeState} flatFee={store?.flatDeliveryFee ?? null} />
         ))}
       </div>
 
@@ -169,7 +172,7 @@ export default function DeliveryZonesManager({ slug }: { slug: string }) {
           </summary>
           <div className="mt-2.5 space-y-2.5">
             {archived.map((zone) => (
-              <ZoneRow key={zone.id} slug={slug} zone={zone} areas={locations?.areas ?? []} state={activeState} />
+              <ZoneRow key={zone.id} slug={slug} zone={zone} areas={locations?.areas ?? []} state={activeState} flatFee={store?.flatDeliveryFee ?? null} />
             ))}
           </div>
         </details>
@@ -580,11 +583,14 @@ function ZoneRow({
   zone,
   areas,
   state,
+  flatFee,
 }: {
   slug: string;
   zone: ShippingOption;
   areas: string[];
   state: string | null;
+  // The store's flat delivery price, which this zone charges instead (null = off).
+  flatFee: number | null;
 }) {
   const [editing, setEditing] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -612,7 +618,13 @@ function ZoneRow({
         <p className="text-[13.5px] font-medium leading-snug text-ink">{zone.name}</p>
         <VehicleBadge vehicle={zone.vehicle} />
         <p className="mt-1 font-[family-name:var(--font-mono)] text-[12.5px] text-violet-700 dark:text-violet-300">
-          {money(zone.fee)}
+          {flatFee !== null && !zone.isArchived ? (
+            <>
+              <s className="text-subtle">{money(zone.fee)}</s> {flatFee === 0 ? "Free" : money(flatFee)}
+            </>
+          ) : (
+            money(zone.fee)
+          )}
           {zone.eta && <span className="font-sans text-subtle"> · {zone.eta}</span>}
           {zone.areas.length === 0 && <span className="font-sans text-subtle"> · any location</span>}
         </p>
