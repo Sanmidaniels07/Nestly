@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { BarChart3, Banknote, Gavel, LayoutGrid, Package, ShieldAlert, Store, Ticket, UserPlus, Users, Wallet } from "lucide-react";
 
@@ -43,9 +43,12 @@ function AdminPageContent() {
   const [tab, setTab] = useState<Tab>(urlTab && VALID_TABS.includes(urlTab) ? urlTab : "overview");
   const role = useAuthStore((state) => state.user?.role);
 
-  useEffect(() => {
+  // A link to another tab (?tab=...) switches to it.
+  const [seenUrlTab, setSeenUrlTab] = useState(urlTab);
+  if (urlTab !== seenUrlTab) {
+    setSeenUrlTab(urlTab);
     if (urlTab && VALID_TABS.includes(urlTab)) setTab(urlTab);
-  }, [urlTab]);
+  }
 
   if (role !== "ADMIN") {
     return (

@@ -1,6 +1,6 @@
 "use client";
 
-import { Package } from "lucide-react";
+import { Package, Truck } from "lucide-react";
 import { Product } from "@/src/types/product";
 
 interface Props {
@@ -34,6 +34,11 @@ export default function AvailabilityBadges({ product }: Props) {
           </>
         )}
       </span>
+      {product.store?.freeDelivery && !noDelivery && (
+        <span className="flex items-center gap-1.5 rounded-full bg-violet-50 px-3 py-1.5 text-[13px] font-semibold text-violet-700 dark:bg-violet-500/10 dark:text-violet-300">
+          <Truck size={13} /> Free delivery
+        </span>
+      )}
     </div>
   );
 }

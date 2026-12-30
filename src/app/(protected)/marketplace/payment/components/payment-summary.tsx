@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
@@ -56,14 +56,13 @@ export default function PaymentSummary() {
   const [error, setError] = useState("");
   // A seller changed their delivery price since it was chosen.
   const [priceChanged, setPriceChanged] = useState(false);
-  const [selectedCardId, setSelectedCardId] = useState<string>("new");
+  // The card the buyer picked; until they pick, their default saved card.
+  const [chosenCardId, setSelectedCardId] = useState<string | null>(null);
   const [confirmedOrder, setConfirmedOrder] = useState<Order | null>(null);
   const attemptRef = useRef(0);
 
-  useEffect(() => {
-    const defaultCard = savedCards?.find((card) => card.isDefault) ?? savedCards?.[0];
-    if (defaultCard) setSelectedCardId(defaultCard.id);
-  }, [savedCards]);
+  const defaultCard = savedCards?.find((card) => card.isDefault) ?? savedCards?.[0];
+  const selectedCardId = chosenCardId ?? defaultCard?.id ?? "new";
 
   // Once payment is confirmed the backend has already cleared the cart, so
   // from that point on the confirmed order is the source of truth — not
