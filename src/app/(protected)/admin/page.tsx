@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { BarChart3, Gavel, LayoutGrid, Package, ShieldAlert, Store, Ticket, UserPlus, Users, Wallet } from "lucide-react";
+import { BarChart3, Banknote, Gavel, LayoutGrid, Package, ShieldAlert, Store, Ticket, UserPlus, Users, Wallet } from "lucide-react";
 
 import { useAuthStore } from "@/src/store/auth-store";
 import ReportsQueue from "./reports-queue";
@@ -15,10 +15,11 @@ import SellersManager from "./sellers-manager";
 import ProductsManager from "./products-manager";
 import OverviewDashboard from "./overview-dashboard";
 import LeadsManager from "./leads/leads-manager";
+import MoneyManager from "./money-manager";
 
-type Tab = "overview" | "reports" | "disputes" | "users" | "sellers" | "leads" | "products" | "coupons" | "payouts" | "categories";
+type Tab = "overview" | "reports" | "disputes" | "users" | "sellers" | "leads" | "products" | "coupons" | "money" | "payouts" | "categories";
 
-const VALID_TABS: Tab[] = ["overview", "reports", "disputes", "users", "sellers", "leads", "products", "coupons", "payouts", "categories"];
+const VALID_TABS: Tab[] = ["overview", "reports", "disputes", "users", "sellers", "leads", "products", "coupons", "money", "payouts", "categories"];
 
 const tabs: { id: Tab; label: string; icon: typeof ShieldAlert }[] = [
   { id: "overview", label: "Overview", icon: BarChart3 },
@@ -30,6 +31,8 @@ const tabs: { id: Tab; label: string; icon: typeof ShieldAlert }[] = [
   { id: "leads", label: "Leads", icon: UserPlus },
   { id: "products", label: "Products", icon: Package },
   { id: "coupons", label: "Coupons", icon: Ticket },
+  // Every order's money split, and what Nestly's Paystack balance holds.
+  { id: "money", label: "Money", icon: Banknote },
   { id: "payouts", label: "Payouts", icon: Wallet },
   { id: "categories", label: "Categories", icon: LayoutGrid },
 ];
@@ -64,6 +67,7 @@ function AdminPageContent() {
     leads: <LeadsManager />,
     products: <ProductsManager />,
     coupons: <CouponsManager />,
+    money: <MoneyManager />,
     payouts: <PayoutsManager />,
     categories: <CategoriesManager />,
   };
