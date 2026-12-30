@@ -14,6 +14,7 @@ import { GuestCartLine, useGuestCart } from "@/src/store/guest-cart-store";
 import { getGuestCartQuote, guestCheckout } from "@/src/services/guest-checkout.services";
 import { verifyGuestOrder } from "@/src/services/payment-link.services";
 import { payWithPaystack } from "@/src/lib/paystack";
+import { deliveryPriceChanged } from "@/src/lib/delivery-price";
 import { trafficSource } from "@/src/lib/traffic-source";
 import { referralCode } from "@/src/lib/referral";
 import { rememberReturnTo } from "@/src/lib/return-to";
@@ -71,7 +72,7 @@ export default function GuestCheckoutPage() {
     router.replace(buyNow ? `/marketplace/product/${buyNow.productId}` : back?.startsWith("/") ? back : "/marketplace/cart");
   }, [isHydrated, isAuthenticated, buyNow, back, router]);
 
-  const { data: quote, isLoading } = useQuery({
+  const { data: quote, isLoading, refetch: refetchQuote } = useQuery({
     queryKey: ["guest-cart-quote", lines],
     queryFn: () => getGuestCartQuote(lines),
     select: (response) => response.data,
@@ -157,7 +158,12 @@ export default function GuestCheckoutPage() {
         email: guest.email.trim(),
         phone: guest.phone.trim(),
         ...(needsAddress ? { address: guest.address.trim(), city: guest.city.trim(), state: guest.state } : {}),
-        shippingSelections: groups.map((group) => ({ storeId: group.store.id, shippingOptionId: zones[group.store.id].id })),
+        // expectedFee: the price shown - refused if the seller changed it since.
+        shippingSelections: groups.map((group) => ({
+          storeId: group.store.id,
+          shippingOptionId: zones[group.store.id].id,
+          expectedFee: zones[group.store.id].fee,
+        })),
         sellerNotes: Object.entries(notes)
           .filter(([storeId, note]) => note.trim() && groups.some((group) => group.store.id === storeId))
           .map(([storeId, note]) => ({ storeId, note: note.trim() })),
@@ -185,6 +191,22 @@ export default function GuestCheckoutPage() {
     } catch (err) {
       if (isStale()) return;
       const response = (err as AxiosError<ApiErrorResponse>).response;
+      const priceChanged = deliveryPriceChanged(err);
+      if (priceChanged) {
+        // Show the seller's new delivery price before they pay again.
+        const fresh = await refetchQuote();
+        setZones((current) => {
+          const next = { ...current };
+          for (const store of fresh.data?.stores ?? []) {
+            const zone = store.shippingOptions.find((option) => option.id === current[store.id]?.id);
+            if (zone) next[store.id] = zone;
+          }
+          return next;
+        });
+        setError(`${priceChanged} The total above is updated.`);
+        setProcessing(false);
+        return;
+      }
       if (response?.status === 409) setAccountExists(true);
       setError(response?.data?.message ?? "Couldn't start the payment. Please try again.");
       setProcessing(false);

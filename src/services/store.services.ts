@@ -161,3 +161,12 @@ export const getStoreTrust = async (slug: string) => {
   const response = await api.get<ApiResponse<StoreTrust>>(`/stores/${encodeURIComponent(slug)}/trust`);
   return response.data;
 };
+
+// One delivery price for all zones: a price turns it on (0 = free), null off.
+export const setFlatDelivery = async (slug: string, fee: number | null) => {
+  const response = await api.patch<ApiResponse<{ id: string; slug: string; flatDeliveryFee: number | null }>>(
+    `/stores/${slug}/flat-delivery`,
+    { fee }
+  );
+  return response.data;
+};

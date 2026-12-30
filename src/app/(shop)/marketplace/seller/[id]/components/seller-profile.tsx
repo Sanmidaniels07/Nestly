@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { BadgeCheck, Lock, Mail, MapPin, MessageCircle, Phone, ShieldAlert, ShieldCheck } from "lucide-react";
+import { BadgeCheck, Lock, Mail, MapPin, MessageCircle, Phone, ShieldAlert, ShieldCheck, Truck } from "lucide-react";
 import { Store } from "@/src/types/store";
 import UserAvatar from "@/src/components/ui/user-avatar";
 import ReportButton from "@/src/components/ui/report-button";
@@ -76,6 +76,8 @@ function PrivateContacts({ slug, isOwnStore }: { slug: string; isOwnStore: boole
 
 export default function SellerProfile({ store }: Props) {
   const location = [store.city, store.state].filter(Boolean).join(", ");
+  // Flat delivery price of ₦0 on a store that delivers somewhere.
+  const freeDelivery = store.flatDeliveryFee === 0 && !!store.shippingOptions?.some((option) => option.type === "DELIVERY");
   const authUser = useAuthStore((state) => state.user);
   const isOwnStore = !!authUser && store.seller?.user.id === authUser.id;
   const isAdmin = authUser?.role === "ADMIN";
@@ -117,12 +119,19 @@ export default function SellerProfile({ store }: Props) {
 
               {(isAdmin || isOwnStore) && <PrivateContacts slug={store.slug} isOwnStore={isOwnStore} />}
 
-              {location && (
-                <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-ink-3">
-                  <div className="flex items-center gap-1.5">
-                    <MapPin size={14} className="text-violet-600 dark:text-violet-400" />
-                    {location}
-                  </div>
+              {(location || freeDelivery) && (
+                <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-ink-3">
+                  {location && (
+                    <div className="flex items-center gap-1.5">
+                      <MapPin size={14} className="text-violet-600 dark:text-violet-400" />
+                      {location}
+                    </div>
+                  )}
+                  {freeDelivery && (
+                    <span className="flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
+                      <Truck size={13} /> Free delivery
+                    </span>
+                  )}
                 </div>
               )}
             </div>

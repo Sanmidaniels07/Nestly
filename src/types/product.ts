@@ -73,6 +73,8 @@ export interface ProductStoreSummary {
   // False when the store has no delivery zone and no pickup point yet -
   // its products can be viewed but not bought.
   canDeliver?: boolean;
+  // The seller delivers for free (flat delivery price of ₦0).
+  freeDelivery?: boolean;
 }
 
 export interface Product {
